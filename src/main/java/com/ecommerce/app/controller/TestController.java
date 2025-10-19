@@ -24,11 +24,11 @@ public class TestController {
     }
 
     @GetMapping("/test-user")
-    public String getTestUser(){
+    public User getTestUser(){
         User testUser = new User();
         testUser.setId((long) 1);
 
-        return "User id : " + testUser.getId();
+        return testUser;
 
     }
 }
