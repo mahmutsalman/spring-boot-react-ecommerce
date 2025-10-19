@@ -2,10 +2,15 @@ package com.ecommerce.app.controller;
 
 import com.ecommerce.app.dto.RegisterRequest;
 import com.ecommerce.app.dto.RegisterResponse;
+import com.ecommerce.app.dto.UserResponse;
+import com.ecommerce.app.entity.User;
+import com.ecommerce.app.repository.UserRepository;
 import com.ecommerce.app.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -14,9 +19,28 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
         RegisterResponse response = authService.registerUser(request);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/users")
+    public List<UserResponse> getAllUsers() {
+      return userRepository.findAll()
+          .stream()
+          .map(user -> new UserResponse(
+              user.getId(),
+              user.getUsername(),
+              user.getEmail(),
+              user.getRole().toString(),
+              user.getActive(),
+              user.getCreatedAt(),
+              user.getUpdatedAt()
+          ))
+          .collect(Collectors.toList());
+  }
 }
