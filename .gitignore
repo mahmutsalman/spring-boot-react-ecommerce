@@ -49,3 +49,6 @@ localResources/
 
 # Database files
 data/
+
+# Notes
+.notes
