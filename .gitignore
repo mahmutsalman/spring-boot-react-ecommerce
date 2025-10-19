@@ -43,5 +43,9 @@ bin/
 *.tar.gz
 *.rar
 
-# Local documentation
+# Local documentation and resources
 READMELOCAL.md
+localResources/
+
+# Database files
+data/
