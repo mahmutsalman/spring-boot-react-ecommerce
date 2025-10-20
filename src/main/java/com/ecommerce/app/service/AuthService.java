@@ -4,6 +4,7 @@ import com.ecommerce.app.dto.LoginRequest;
 import com.ecommerce.app.dto.LoginResponse;
 import com.ecommerce.app.dto.RegisterRequest;
 import com.ecommerce.app.dto.RegisterResponse;
+import com.ecommerce.app.dto.UnlockResponse;
 import com.ecommerce.app.entity.Role;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.exception.InvalidCredentialsException;
@@ -15,7 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
-import javax.management.RuntimeErrorException;
+
 
 @Service
 public class AuthService {
@@ -112,6 +113,21 @@ public class AuthService {
             user.getEmail(),
             user.getRole().toString(),
             "Login successful"
+        );
+    }
+    public UnlockResponse unlockAccount(String email) {
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setAccountLocked(false);
+        user.setFailedLoginAttempts(0);
+        userRepository.save(user);
+
+        return new UnlockResponse(
+            user.getId(),
+            user.getEmail(),
+            "Account unlocked successfully",
+            true
         );
     }
 }
