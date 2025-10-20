@@ -1,5 +1,7 @@
 package com.ecommerce.app.controller;
 
+import com.ecommerce.app.dto.LoginRequest;
+import com.ecommerce.app.dto.LoginResponse;
 import com.ecommerce.app.dto.RegisterRequest;
 import com.ecommerce.app.dto.RegisterResponse;
 import com.ecommerce.app.dto.UserResponse;
@@ -28,6 +30,12 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+        LoginResponse response = authService.loginUser(request);
+        return ResponseEntity.ok(response);
+    }
+    
     @GetMapping("/users")
     public List<UserResponse> getAllUsers() {
       return userRepository.findAll()

@@ -102,6 +102,9 @@ public class User {
     public void setFailedLoginAttempts(Integer failedLoginAttempts) {
         this.failedLoginAttempts = failedLoginAttempts;
     }
+    public void increaseFailedLogicAttempts(){
+        this.failedLoginAttempts++;
+    }
 
     public Boolean getAccountLocked() {
         return accountLocked;

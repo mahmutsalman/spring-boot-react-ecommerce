@@ -1,9 +1,12 @@
 package com.ecommerce.app.service;
 
+import com.ecommerce.app.dto.LoginRequest;
+import com.ecommerce.app.dto.LoginResponse;
 import com.ecommerce.app.dto.RegisterRequest;
 import com.ecommerce.app.dto.RegisterResponse;
 import com.ecommerce.app.entity.Role;
 import com.ecommerce.app.entity.User;
+import com.ecommerce.app.exception.InvalidCredentialsException;
 import com.ecommerce.app.exception.InvalidInputException;
 import com.ecommerce.app.exception.UserAlreadyExistsException;
 import com.ecommerce.app.repository.UserRepository;
@@ -11,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+
+import javax.management.RuntimeErrorException;
 
 @Service
 public class AuthService {
@@ -61,6 +66,52 @@ public class AuthService {
             savedUser.getUsername(),
             savedUser.getEmail(),
             "User registered successfully"
+        );
+    }
+
+    public LoginResponse loginUser(LoginRequest request) {
+        // Validate input
+        if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+            throw new InvalidInputException("Email is required");
+        }
+        if (request.getPassword() == null || request.getPassword().isEmpty()) {
+            throw new InvalidInputException("Password is required");
+        }
+
+        
+        // Find user by email
+        User user = userRepository.findByEmail(request.getEmail())
+            .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+        // Check if password matches
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+             // Check if account is locked
+            if (user.getAccountLocked()) {
+                throw new RuntimeException("Account is locked due to too many failed login attempts");
+            }
+            user.setFailedLoginAttempts(user.getFailedLoginAttempts()+1);
+            userRepository.save(user);
+            // Lock account after 5 failed attempts
+            if (user.getFailedLoginAttempts() >= 5) {
+                user.setAccountLocked(true);
+                userRepository.save(user);
+                throw new RuntimeException("Account locked !");
+            }
+            throw new InvalidCredentialsException("Invalid email or password. Failed attempts :  " + user.getFailedLoginAttempts());
+        }
+        
+        //if match
+        user.setAccountLocked(false);
+        user.setFailedLoginAttempts(0);
+        userRepository.save(user);
+
+        // Create response
+        return new LoginResponse(
+            user.getId(),
+            user.getUsername(),
+            user.getEmail(),
+            user.getRole().toString(),
+            "Login successful"
         );
     }
 }

@@ -26,7 +26,7 @@ public class TestController {
         Map<String, String> response = new HashMap<>();
         response.put("message", "Hello from E-commerce API!");
         response.put("status", "success");
-        response.put("port", "8081");
+        response.put("port", "8082");
         return ResponseEntity.ok(response);
     }
 
