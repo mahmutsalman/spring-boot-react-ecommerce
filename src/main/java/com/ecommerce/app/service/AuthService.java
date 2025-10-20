@@ -11,6 +11,7 @@ import com.ecommerce.app.exception.InvalidCredentialsException;
 import com.ecommerce.app.exception.InvalidInputException;
 import com.ecommerce.app.exception.UserAlreadyExistsException;
 import com.ecommerce.app.repository.UserRepository;
+import com.ecommerce.app.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,9 @@ public class AuthService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     public RegisterResponse registerUser(RegisterRequest request) {
         // Validate input
@@ -106,13 +110,17 @@ public class AuthService {
         user.setFailedLoginAttempts(0);
         userRepository.save(user);
 
-        // Create response
+        // Generate JWT token
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        // Create response with token
         return new LoginResponse(
             user.getId(),
             user.getUsername(),
             user.getEmail(),
             user.getRole().toString(),
-            "Login successful"
+            "Login successful",
+            token
         );
     }
     public UnlockResponse unlockAccount(String email) {

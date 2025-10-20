@@ -7,6 +7,7 @@ public class LoginResponse {
     private String email;
     private String role;
     private String message;
+    private String token;
 
     // Constructors
     public LoginResponse() {
@@ -18,6 +19,15 @@ public class LoginResponse {
         this.email = email;
         this.role = role;
         this.message = message;
+    }
+
+    public LoginResponse(Long id, String username, String email, String role, String message, String token) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.role = role;
+        this.message = message;
+        this.token = token;
     }
 
     // Getters and Setters
@@ -59,5 +69,13 @@ public class LoginResponse {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }

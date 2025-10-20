@@ -3,6 +3,7 @@ package com.ecommerce.app.controller;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.entity.Role;
 import com.ecommerce.app.repository.UserRepository;
+import com.ecommerce.app.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,9 @@ public class TestController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     @GetMapping("/test")
     public ResponseEntity<Map<String, String>> test() {
@@ -61,5 +65,12 @@ public class TestController {
     public String countUsers() {
         long count = userRepository.count();
         return "Total users in database: " + count;
+    }
+
+    @GetMapping("/test/generate-jwt")
+    public String generateTestJWT() {
+        String email = "test@example.com";
+        String token = jwtUtil.generateToken(email);
+        return "Generated JWT Token:\n" + token + "\n\nExtracted Email: " + jwtUtil.extractEmail(token);
     }
 }
