@@ -56,3 +56,9 @@ data/
 # Learning/Example files
 ClassVsInterfaceExample.java
 DeepDiveExample.java
+
+# Sensitive Files - Never commit!
+application.properties
+.env
+*.key
+*.pem
