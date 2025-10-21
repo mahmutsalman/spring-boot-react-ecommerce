@@ -1,15 +1,15 @@
 package com.ecommerce.app.controller;
 
+import com.ecommerce.app.dto.DeleteResponse;
 import com.ecommerce.app.dto.UserResponse;
+import com.ecommerce.app.entity.User;
 import com.ecommerce.app.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -79,5 +79,34 @@ public class AdminController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(users);
+    }
+
+    /**
+     * Delete user by ID - ADMIN only
+     * Validates user exists before deletion
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param id the ID of the user to delete
+     * @return DeleteResponse with success message
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<DeleteResponse> deleteUser(@PathVariable Long id) {
+        // Validate user exists
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        // Delete the user
+        userRepository.deleteById(id);
+
+        // Return success response
+        DeleteResponse response = new DeleteResponse(
+            id,
+            "User '" + user.getUsername() + "' deleted successfully",
+            true
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

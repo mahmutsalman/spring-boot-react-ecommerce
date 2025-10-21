@@ -1,5 +1,6 @@
 package com.ecommerce.app.config;
 
+import com.ecommerce.app.security.CustomAccessDeniedHandler;
 import com.ecommerce.app.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -26,6 +27,9 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Autowired
+    private CustomAccessDeniedHandler customAccessDeniedHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -67,6 +71,11 @@ public class SecurityConfig {
                 // All other requests require authentication
                 .anyRequest().authenticated()
             );
+
+        // Configure exception handling for access denied (403)
+        http.exceptionHandling(exception -> exception
+            .accessDeniedHandler(customAccessDeniedHandler)
+        );
 
         // Add JWT filter before UsernamePasswordAuthenticationFilter
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
