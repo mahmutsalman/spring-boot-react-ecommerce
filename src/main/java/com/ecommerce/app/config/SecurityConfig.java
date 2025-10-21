@@ -54,6 +54,9 @@ public class SecurityConfig {
                     "/api/auth/register"
                 ).permitAll()
 
+                // Public product endpoints (no authentication required)
+                .requestMatchers("/api/products/**").permitAll()
+
                 // Test endpoints (public for development)
                 .requestMatchers("/api/test/**").permitAll()
 
