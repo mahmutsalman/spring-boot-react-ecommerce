@@ -1,5 +1,6 @@
 package com.ecommerce.app.controller;
 
+import com.ecommerce.app.dto.RoleInfoResponse;
 import com.ecommerce.app.dto.UserResponse;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.repository.UserRepository;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -60,6 +62,34 @@ public class UserController {
             "role", roles,
             "authenticated", true
         ));
+    }
+
+    /**
+     * Get role information for the current authenticated user
+     * Returns email, authorities, and boolean flags for role capabilities
+     *
+     * @param authentication the current authentication context
+     * @return RoleInfoResponse with user's role information
+     */
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @GetMapping("/role-info")
+    public ResponseEntity<RoleInfoResponse> getRoleInfo(Authentication authentication) {
+        // Extract email (username in our case)
+        String email = authentication.getName();
+
+        // Extract authorities as a set of strings
+        Set<String> authorities = authentication.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.toSet());
+
+        // Determine role flags
+        boolean isAdmin = authorities.contains("ROLE_ADMIN");
+        boolean isUser = authorities.contains("ROLE_USER");
+
+        // Create response with role information
+        RoleInfoResponse response = new RoleInfoResponse(email, authorities, isAdmin, isUser);
+
+        return ResponseEntity.ok(response);
     }
 
     /**
