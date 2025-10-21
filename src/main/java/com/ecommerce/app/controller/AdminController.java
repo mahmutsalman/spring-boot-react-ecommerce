@@ -1,10 +1,14 @@
 package com.ecommerce.app.controller;
 
 import com.ecommerce.app.dto.DeleteResponse;
+import com.ecommerce.app.dto.ProductRequest;
+import com.ecommerce.app.dto.ProductResponse;
 import com.ecommerce.app.dto.UserResponse;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.repository.UserRepository;
+import com.ecommerce.app.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -21,6 +25,9 @@ public class AdminController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ProductService productService;
 
     /**
      * Debug endpoint to check current user's authorities
@@ -104,6 +111,86 @@ public class AdminController {
         DeleteResponse response = new DeleteResponse(
             id,
             "User '" + user.getUsername() + "' deleted successfully",
+            true
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==================== PRODUCT MANAGEMENT ENDPOINTS ====================
+
+    /**
+     * Get all products including inactive ones - ADMIN only
+     * Returns all products in the database (active and inactive)
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @return List of all products
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/products")
+    public ResponseEntity<List<ProductResponse>> getAllProducts() {
+        List<ProductResponse> products = productService.getAllProducts();
+        return ResponseEntity.ok(products);
+    }
+
+    /**
+     * Create new product - ADMIN only
+     * Validates product data before creation
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param request ProductRequest with product details
+     * @return Created product details
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/products")
+    public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest request) {
+        ProductResponse product = productService.createProduct(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(product);
+    }
+
+    /**
+     * Update existing product - ADMIN only
+     * Supports partial updates (only updates provided fields)
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param id Product ID to update
+     * @param request ProductRequest with updated fields
+     * @return Updated product details
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/products/{id}")
+    public ResponseEntity<ProductResponse> updateProduct(
+            @PathVariable Long id,
+            @RequestBody ProductRequest request) {
+        ProductResponse product = productService.updateProduct(id, request);
+        return ResponseEntity.ok(product);
+    }
+
+    /**
+     * Soft delete product - ADMIN only
+     * Marks product as inactive instead of deleting from database
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param id Product ID to delete
+     * @return DeleteResponse with success message
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<DeleteResponse> deleteProduct(@PathVariable Long id) {
+        // Get product details before deletion for response
+        ProductResponse product = productService.getProductById(id);
+
+        // Perform soft delete
+        productService.deleteProduct(id);
+
+        // Return success response
+        DeleteResponse response = new DeleteResponse(
+            id,
+            "Product '" + product.getName() + "' deleted successfully (soft delete)",
             true
         );
 
