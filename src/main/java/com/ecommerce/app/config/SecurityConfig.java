@@ -46,17 +46,23 @@ public class SecurityConfig {
                     "/api/auth/register"
                 ).permitAll()
 
-                // Admin-only endpoints (requires ADMIN role)
-                .requestMatchers(
-                    "/api/auth/unlock",
-                    "/api/auth/register-admin"
-                ).hasRole("ADMIN")
-
                 // Test endpoints (public for development)
                 .requestMatchers("/api/test/**").permitAll()
 
                 // H2 Console (for development database access)
                 .requestMatchers("/h2-console/**").permitAll()
+
+                // Admin-specific auth endpoints (requires ADMIN role)
+                .requestMatchers(
+                    "/api/auth/unlock",
+                    "/api/auth/register-admin"
+                ).hasRole("ADMIN")
+
+                // Admin endpoints - ALL /api/admin/** require ADMIN role (Defense in Depth)
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                // User endpoints - ALL /api/user/** require USER or ADMIN role (Defense in Depth)
+                .requestMatchers("/api/user/**").hasAnyRole("USER", "ADMIN")
 
                 // All other requests require authentication
                 .anyRequest().authenticated()
