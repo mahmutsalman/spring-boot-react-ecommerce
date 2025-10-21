@@ -1,16 +1,22 @@
 package com.ecommerce.app.config;
 
+import com.ecommerce.app.security.JwtAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -18,14 +24,53 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            // Disable CSRF for stateless JWT authentication
             .csrf(csrf -> csrf.disable())
+
+            // Set session creation policy to STATELESS (no session cookies)
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
+            // Configure authorization rules
             .authorizeHttpRequests(auth -> auth
-                .anyRequest().permitAll()
+                // Public endpoints (no authentication required)
+                .requestMatchers(
+                    "/api/auth/login",
+                    "/api/auth/register"
+                ).permitAll()
+
+                // Admin-only endpoints (requires ADMIN role)
+                .requestMatchers(
+                    "/api/auth/unlock",
+                    "/api/auth/register-admin"
+                ).hasRole("ADMIN")
+
+                // Test endpoints (public for development)
+                .requestMatchers("/api/test/**").permitAll()
+
+                // H2 Console (for development database access)
+                .requestMatchers("/h2-console/**").permitAll()
+
+                // All other requests require authentication
+                .anyRequest().authenticated()
             );
+
+        // Add JWT filter before UsernamePasswordAuthenticationFilter
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        // Allow H2 console frame (development only)
+        http.headers(headers -> headers
+            .frameOptions(frame -> frame.disable())
+        );
+
         return http.build();
     }
-    
+
 }

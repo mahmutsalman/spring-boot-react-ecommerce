@@ -138,4 +138,52 @@ public class AuthService {
             true
         );
     }
+
+    /**
+     * Register a new admin user
+     * This method is called by an admin-only endpoint (requires ADMIN role)
+     * Allows existing admins to create additional admin accounts
+     */
+    public RegisterResponse registerAdmin(RegisterRequest request) {
+        // Validate input
+        if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
+            throw new InvalidInputException("Username is required");
+        }
+        if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+            throw new InvalidInputException("Email is required");
+        }
+        if (request.getPassword() == null || request.getPassword().isEmpty()) {
+            throw new InvalidInputException("Password is required");
+        }
+
+        // Check if email already exists
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new UserAlreadyExistsException("Email already registered");
+        }
+
+        // Check if username already exists
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+            throw new UserAlreadyExistsException("Username already taken");
+        }
+
+        // Create new admin user
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.ADMIN); // Set role as ADMIN
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+
+        // Save to database
+        User savedUser = userRepository.save(user);
+
+        // Create response
+        return new RegisterResponse(
+            savedUser.getId(),
+            savedUser.getUsername(),
+            savedUser.getEmail(),
+            "Admin registered successfully"
+        );
+    }
 }

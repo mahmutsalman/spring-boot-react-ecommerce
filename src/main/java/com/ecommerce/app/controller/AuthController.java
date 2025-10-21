@@ -33,6 +33,17 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Register a new admin user
+     * Admin-only endpoint (requires ADMIN role)
+     * Allows existing admins to create additional admin accounts
+     */
+    @PostMapping("/register-admin")
+    public ResponseEntity<RegisterResponse> registerAdmin(@RequestBody RegisterRequest request) {
+        RegisterResponse response = authService.registerAdmin(request);
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         LoginResponse response = authService.loginUser(request);
