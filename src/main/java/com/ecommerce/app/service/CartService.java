@@ -3,6 +3,7 @@ package com.ecommerce.app.service;
 import com.ecommerce.app.dto.AddToCartRequest;
 import com.ecommerce.app.dto.CartDTO;
 import com.ecommerce.app.dto.CartItemDTO;
+import com.ecommerce.app.dto.UpdateCartItemRequest;
 import com.ecommerce.app.entity.Cart;
 import com.ecommerce.app.entity.CartItem;
 import com.ecommerce.app.entity.Product;
@@ -127,6 +128,56 @@ public class CartService {
             // Add to cart's collection
             cart.getCartItems().add(cartItem);
         }
+
+        // Update cart timestamp
+        cart.setUpdatedAt(LocalDateTime.now());
+        cartRepository.save(cart);
+
+        return convertToCartDTO(cart);
+    }
+
+    /**
+     * Update cart item quantity with validation
+     * - Verifies cart item ownership (belongs to authenticated user's cart)
+     * - Checks stock availability before update
+     * - Updates cart timestamp after modification
+     *
+     * @param email the user's email from authentication
+     * @param itemId the cart item ID to update
+     * @param request the UpdateCartItemRequest with new quantity
+     * @return updated CartDTO
+     */
+    public CartDTO updateCartItem(String email, Long itemId, UpdateCartItemRequest request) {
+        // Validate input
+        if (request.getQuantity() == null || request.getQuantity() <= 0) {
+            throw new InvalidInputException("Quantity must be greater than zero");
+        }
+
+        // Get user and cart
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+        Cart cart = getOrCreateCart(user);
+
+        // Get cart item
+        CartItem cartItem = cartItemRepository.findById(itemId)
+            .orElseThrow(() -> new RuntimeException("Cart item not found with id: " + itemId));
+
+        // Verify ownership - cart item must belong to user's cart
+        if (!cartItem.getCart().getId().equals(cart.getId())) {
+            throw new RuntimeException("Cart item does not belong to your cart");
+        }
+
+        // Get product and check stock availability
+        Product product = cartItem.getProduct();
+        if (request.getQuantity() > product.getStockQuantity()) {
+            throw new RuntimeException("Insufficient stock. Available: " + product.getStockQuantity()
+                + ", requested: " + request.getQuantity());
+        }
+
+        // Update quantity
+        cartItem.setQuantity(request.getQuantity());
+        cartItem.setUpdatedAt(LocalDateTime.now());
+        cartItemRepository.save(cartItem);
 
         // Update cart timestamp
         cart.setUpdatedAt(LocalDateTime.now());

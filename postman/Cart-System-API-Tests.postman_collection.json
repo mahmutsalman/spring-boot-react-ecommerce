@@ -1,0 +1,934 @@
+{
+	"info": {
+		"_postman_id": "cart-system-v1.5",
+		"name": "v1.5 Cart System API Tests",
+		"description": "Complete API tests for Cart Management System\n\nFeatures tested:\n- View user cart (auto-create on first access)\n- Add items to cart\n- Update cart item quantities\n- Stock validation\n- Ownership verification\n- Error handling and validation",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Setup - Login as User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has token\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    pm.environment.set(\"user_token\", jsonData.token);",
+							"});",
+							"",
+							"pm.test(\"User has USER role\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.role).to.eql(\"USER\");",
+							"});",
+							"",
+							"console.log(\"✓ User logged in successfully\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"userDataInit@example.com\",\n    \"password\": \"user123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. Setup - Login as Admin",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has token\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    pm.environment.set(\"admin_token\", jsonData.token);",
+							"});",
+							"",
+							"pm.test(\"User has ADMIN role\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.role).to.eql(\"ADMIN\");",
+							"});",
+							"",
+							"console.log(\"✓ Admin logged in successfully\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"adminDataInit@example.com\",\n    \"password\": \"admin123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Setup - Get Products (Save IDs)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Products available\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.length).to.be.at.least(2);",
+							"});",
+							"",
+							"// Save first 3 product IDs for cart tests",
+							"var products = pm.response.json();",
+							"if (products.length >= 3) {",
+							"    pm.environment.set(\"product_id_1\", products[0].id);",
+							"    pm.environment.set(\"product_id_2\", products[1].id);",
+							"    pm.environment.set(\"product_id_3\", products[2].id);",
+							"    pm.environment.set(\"product_1_stock\", products[0].stockQuantity);",
+							"    console.log(\"✓ Saved product_id_1: \" + products[0].id + \" (stock: \" + products[0].stockQuantity + \")\");",
+							"    console.log(\"✓ Saved product_id_2: \" + products[1].id);",
+							"    console.log(\"✓ Saved product_id_3: \" + products[2].id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/products",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. USER - Get Empty Cart (Auto-create)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Cart has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('id');",
+							"    pm.expect(jsonData).to.have.property('items');",
+							"    pm.expect(jsonData).to.have.property('totalItems');",
+							"    pm.expect(jsonData).to.have.property('totalPrice');",
+							"});",
+							"",
+							"pm.test(\"Cart is initially empty\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.items).to.be.an('array');",
+							"    pm.expect(jsonData.totalItems).to.eql(0);",
+							"    pm.expect(jsonData.totalPrice).to.eql(0);",
+							"});",
+							"",
+							"// Save cart ID",
+							"pm.environment.set(\"cart_id\", pm.response.json().id);",
+							"console.log(\"✓ Cart auto-created with ID: \" + pm.response.json().id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. USER - Add First Item to Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Cart has 1 item\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.items.length).to.eql(1);",
+							"});",
+							"",
+							"pm.test(\"Item has correct quantity\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var item = jsonData.items[0];",
+							"    pm.expect(item.quantity).to.eql(2);",
+							"    pm.expect(item.productId).to.eql(parseInt(pm.environment.get(\"product_id_1\")));",
+							"});",
+							"",
+							"pm.test(\"Total items and price calculated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalItems).to.eql(2);",
+							"    pm.expect(jsonData.totalPrice).to.be.above(0);",
+							"});",
+							"",
+							"// Save cart item ID for update tests",
+							"var itemId = pm.response.json().items[0].id;",
+							"pm.environment.set(\"cart_item_id_1\", itemId);",
+							"console.log(\"✓ Saved cart_item_id_1: \" + itemId);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"productId\": {{product_id_1}},\n    \"quantity\": 2\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6. USER - Add Same Item Again (Increase Quantity)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Still has 1 item (not duplicated)\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.items.length).to.eql(1);",
+							"});",
+							"",
+							"pm.test(\"Quantity increased to 5\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var item = jsonData.items[0];",
+							"    pm.expect(item.quantity).to.eql(5);",
+							"});",
+							"",
+							"pm.test(\"Total items updated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalItems).to.eql(5);",
+							"});",
+							"",
+							"console.log(\"✓ Quantity increased from 2 to 5\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"productId\": {{product_id_1}},\n    \"quantity\": 3\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "7. USER - Add Different Item to Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Cart has 2 different items\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.items.length).to.eql(2);",
+							"});",
+							"",
+							"pm.test(\"Total items calculated correctly\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalItems).to.eql(6);",
+							"});",
+							"",
+							"// Save second cart item ID",
+							"var items = pm.response.json().items;",
+							"var secondItem = items.find(item => item.productId === parseInt(pm.environment.get(\"product_id_2\")));",
+							"if (secondItem) {",
+							"    pm.environment.set(\"cart_item_id_2\", secondItem.id);",
+							"    console.log(\"✓ Saved cart_item_id_2: \" + secondItem.id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"productId\": {{product_id_2}},\n    \"quantity\": 1\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "8. USER - Update Cart Item Quantity",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"var itemId = pm.environment.get(\"cart_item_id_1\");",
+							"if (!itemId) {",
+							"    console.error(\"❌ Error: cart_item_id_1 not found!\");",
+							"    throw new Error(\"Missing cart_item_id_1. Run Test 5 first!\");",
+							"}",
+							"console.log(\"✓ Using cart_item_id_1: \" + itemId);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Quantity updated to 3\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var updatedItem = jsonData.items.find(item => item.id === parseInt(pm.environment.get(\"cart_item_id_1\")));",
+							"    pm.expect(updatedItem.quantity).to.eql(3);",
+							"});",
+							"",
+							"pm.test(\"Total items recalculated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalItems).to.eql(4);",
+							"});",
+							"",
+							"console.log(\"✓ Item quantity updated from 5 to 3\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"quantity\": 3\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items/{{cart_item_id_1}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items",
+						"{{cart_item_id_1}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "9. USER - Get Cart (Verify All Operations)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Cart has 2 items\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.items.length).to.eql(2);",
+							"});",
+							"",
+							"pm.test(\"Each item has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var item = jsonData.items[0];",
+							"    pm.expect(item).to.have.property('id');",
+							"    pm.expect(item).to.have.property('productId');",
+							"    pm.expect(item).to.have.property('productName');",
+							"    pm.expect(item).to.have.property('priceAtAddition');",
+							"    pm.expect(item).to.have.property('quantity');",
+							"    pm.expect(item).to.have.property('subtotal');",
+							"});",
+							"",
+							"pm.test(\"Subtotal calculated correctly\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    jsonData.items.forEach(item => {",
+							"        var expectedSubtotal = item.priceAtAddition * item.quantity;",
+							"        pm.expect(item.subtotal).to.eql(expectedSubtotal);",
+							"    });",
+							"});",
+							"",
+							"console.log(\"✓ Cart verified successfully\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "10. VALIDATION - Add Item with Invalid Quantity (Zero)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400 Bad Request\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates invalid quantity\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message || jsonData.error).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"productId\": {{product_id_3}},\n    \"quantity\": 0\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "11. VALIDATION - Add Non-existent Product",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 500 (Runtime Exception)\", function () {",
+							"    pm.response.to.have.status(500);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates product not found\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message || jsonData.error).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"productId\": 99999,\n    \"quantity\": 1\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "12. VALIDATION - Update with Excessive Quantity",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"var itemId = pm.environment.get(\"cart_item_id_1\");",
+							"if (!itemId) {",
+							"    console.error(\"❌ Error: cart_item_id_1 not found!\");",
+							"    throw new Error(\"Missing cart_item_id_1. Run Test 5 first!\");",
+							"}",
+							"",
+							"// Use stock quantity + 100 to ensure it exceeds available stock",
+							"var stock = parseInt(pm.environment.get(\"product_1_stock\")) || 25;",
+							"var excessiveQuantity = stock + 100;",
+							"pm.environment.set(\"excessive_quantity\", excessiveQuantity);",
+							"console.log(\"✓ Testing with excessive quantity: \" + excessiveQuantity + \" (stock: \" + stock + \")\");"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 500 (Insufficient Stock)\", function () {",
+							"    pm.response.to.have.status(500);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates insufficient stock\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var message = jsonData.message || jsonData.error || '';",
+							"    pm.expect(message.toLowerCase()).to.include('insufficient');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"quantity\": {{excessive_quantity}}\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items/{{cart_item_id_1}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items",
+						"{{cart_item_id_1}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "13. SECURITY - User Cannot Update Another User's Item",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Admin will try to update USER's cart item",
+							"var itemId = pm.environment.get(\"cart_item_id_1\");",
+							"if (!itemId) {",
+							"    console.error(\"❌ Error: cart_item_id_1 not found!\");",
+							"    throw new Error(\"Missing cart_item_id_1. Run Test 5 first!\");",
+							"}",
+							"console.log(\"✓ Admin attempting to update USER's cart item: \" + itemId);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 500 (Ownership Violation)\", function () {",
+							"    pm.response.to.have.status(500);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates ownership issue\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var message = jsonData.message || jsonData.error || '';",
+							"    pm.expect(message.toLowerCase()).to.include('not belong');",
+							"});",
+							"",
+							"console.log(\"✓ Ownership verification working correctly\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"quantity\": 10\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/cart/items/{{cart_item_id_1}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart",
+						"items",
+						"{{cart_item_id_1}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "14. ADMIN - Admin Can Manage Their Own Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Admin cart created/retrieved\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('id');",
+							"    pm.expect(jsonData).to.have.property('items');",
+							"});",
+							"",
+							"console.log(\"✓ Admin can manage their own cart\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "15. SECURITY - Unauthenticated Cannot Access Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8082"
+		}
+	]
+}

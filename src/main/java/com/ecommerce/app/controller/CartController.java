@@ -2,6 +2,7 @@ package com.ecommerce.app.controller;
 
 import com.ecommerce.app.dto.AddToCartRequest;
 import com.ecommerce.app.dto.CartDTO;
+import com.ecommerce.app.dto.UpdateCartItemRequest;
 import com.ecommerce.app.service.CartService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,29 @@ public class CartController {
             @RequestBody AddToCartRequest request) {
         String email = getCurrentUserEmail(authentication);
         CartDTO cart = cartService.addToCart(email, request);
+        return ResponseEntity.ok(cart);
+    }
+
+    /**
+     * Update cart item quantity
+     * Accessible by both USER and ADMIN roles
+     * - Verifies cart item ownership before updating
+     * - Checks stock availability before update
+     * - Updates cart timestamp after modification
+     *
+     * @param authentication the current authentication context
+     * @param itemId the cart item ID to update
+     * @param request UpdateCartItemRequest with new quantity
+     * @return updated CartDTO
+     */
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PutMapping("/items/{itemId}")
+    public ResponseEntity<CartDTO> updateCartItem(
+            Authentication authentication,
+            @PathVariable Long itemId,
+            @RequestBody UpdateCartItemRequest request) {
+        String email = getCurrentUserEmail(authentication);
+        CartDTO cart = cartService.updateCartItem(email, itemId, request);
         return ResponseEntity.ok(cart);
     }
 
