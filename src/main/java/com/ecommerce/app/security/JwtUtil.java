@@ -22,6 +22,9 @@ public class JwtUtil {
     @Value("${jwt.expiration:86400000}")
     private long expirationTime;
 
+    // Timestamp for global token invalidation (volatile for thread-safety)
+    private volatile long tokensInvalidatedAfter = 0;
+
     // Get signing key
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
@@ -74,9 +77,23 @@ public class JwtUtil {
         return extractExpiration(token).before(new Date());
     }
 
+    // Check if token was issued after global invalidation
+    private Boolean isTokenInvalidated(String token) {
+        if (tokensInvalidatedAfter == 0) {
+            return false; // No invalidation has been triggered
+        }
+        Date issuedAt = extractClaim(token, Claims::getIssuedAt);
+        return issuedAt.getTime() < tokensInvalidatedAfter;
+    }
+
+    // Invalidate all existing tokens
+    public void invalidateAllTokens() {
+        tokensInvalidatedAfter = System.currentTimeMillis();
+    }
+
     // Validate token
     public Boolean validateToken(String token, String email) {
         final String extractedEmail = extractEmail(token);
-        return (extractedEmail.equals(email) && !isTokenExpired(token));
+        return (extractedEmail.equals(email) && !isTokenExpired(token) && !isTokenInvalidated(token));
     }
 }

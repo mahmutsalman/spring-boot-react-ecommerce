@@ -1,11 +1,13 @@
 package com.ecommerce.app.controller;
 
 import com.ecommerce.app.dto.DeleteResponse;
+import com.ecommerce.app.dto.InvalidateTokensResponse;
 import com.ecommerce.app.dto.ProductRequest;
 import com.ecommerce.app.dto.ProductResponse;
 import com.ecommerce.app.dto.UserResponse;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.repository.UserRepository;
+import com.ecommerce.app.security.JwtUtil;
 import com.ecommerce.app.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -28,6 +31,9 @@ public class AdminController {
 
     @Autowired
     private ProductService productService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     /**
      * Debug endpoint to check current user's authorities
@@ -191,6 +197,38 @@ public class AdminController {
         DeleteResponse response = new DeleteResponse(
             id,
             "Product '" + product.getName() + "' deleted successfully (soft delete)",
+            true
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==================== SECURITY MANAGEMENT ENDPOINTS ====================
+
+    /**
+     * Invalidate all JWT tokens globally - ADMIN only
+     * Forces all users (including admin) to re-authenticate
+     *
+     * WARNING: This will invalidate YOUR current token too!
+     * You will need to login again after calling this endpoint.
+     *
+     * Use cases:
+     * - Security breach response
+     * - Force all users to re-login
+     * - Clear all active sessions
+     *
+     * @return InvalidateTokensResponse with timestamp and message
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/invalidate-all-tokens")
+    public ResponseEntity<InvalidateTokensResponse> invalidateAllTokens() {
+        // Invalidate all tokens
+        jwtUtil.invalidateAllTokens();
+
+        // Create response
+        InvalidateTokensResponse response = new InvalidateTokensResponse(
+            "All JWT tokens have been invalidated. All users (including you) must login again.",
+            LocalDateTime.now(),
             true
         );
 

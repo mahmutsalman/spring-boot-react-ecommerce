@@ -1,0 +1,896 @@
+{
+	"info": {
+		"_postman_id": "token-invalidation-endpoint-v1.0",
+		"name": "Token Invalidation Endpoint Tests",
+		"description": "Comprehensive tests for POST /api/admin/invalidate-all-tokens endpoint\n\nFeatures tested:\n- Token invalidation by ADMIN\n- Authorization enforcement (ADMIN only)\n- Token blacklisting verification\n- Multiple token invalidation\n- Token reuse prevention\n- Re-authentication after invalidation\n- Security boundary testing",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Setup - Login as User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"User token received\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    pm.environment.set(\"user_token\", jsonData.token);",
+							"});",
+							"",
+							"pm.test(\"User has USER role\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.role).to.eql(\"USER\");",
+							"});",
+							"",
+							"console.log(\"✓ User logged in successfully\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"userDataInit@example.com\",\n    \"password\": \"user123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				},
+				"description": "Get a user token to test that non-admin cannot invalidate tokens"
+			},
+			"response": []
+		},
+		{
+			"name": "2. Setup - Login as Admin",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Admin token received\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    pm.environment.set(\"admin_token\", jsonData.token);",
+							"});",
+							"",
+							"pm.test(\"User has ADMIN role\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.role).to.eql(\"ADMIN\");",
+							"});",
+							"",
+							"console.log(\"✓ Admin logged in successfully\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"adminDataInit@example.com\",\n    \"password\": \"admin123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				},
+				"description": "Get admin token for testing invalidation endpoint"
+			},
+			"response": []
+		},
+		{
+			"name": "3. Verify User Token Works (Before Invalidation)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"User can access protected resources\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.exist;",
+							"});",
+							"",
+							"console.log(\"✓ User token is valid before invalidation\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				},
+				"description": "Verify user token works before invalidation"
+			},
+			"response": []
+		},
+		{
+			"name": "4. Verify Admin Token Works (Before Invalidation)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Admin can access admin endpoint\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.exist;",
+							"});",
+							"",
+							"console.log(\"✓ Admin token is valid before invalidation\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"users"
+					]
+				},
+				"description": "Verify admin token works before invalidation"
+			},
+			"response": []
+		},
+		{
+			"name": "5. SECURITY - USER Cannot Invalidate Tokens (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 403 Forbidden\", function () {",
+							"    pm.response.to.have.status(403);",
+							"});",
+							"",
+							"pm.test(\"User denied access to admin endpoint\", function () {",
+							"    // Access should be denied",
+							"    pm.expect(pm.response.code).to.eql(403);",
+							"});",
+							"",
+							"console.log(\"✓ USER correctly denied access to invalidate endpoint\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/invalidate-all-tokens",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"invalidate-all-tokens"
+					]
+				},
+				"description": "Verify that USER role cannot access the invalidate endpoint (should get 403)"
+			},
+			"response": []
+		},
+		{
+			"name": "6. SECURITY - Unauthenticated Cannot Invalidate (401)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"console.log(\"✓ Unauthenticated request correctly rejected\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/invalidate-all-tokens",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"invalidate-all-tokens"
+					]
+				},
+				"description": "Verify that requests without authentication token are rejected (401)"
+			},
+			"response": []
+		},
+		{
+			"name": "7. ADMIN - Invalidate All Tokens (SUCCESS)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('message');",
+							"    pm.expect(jsonData).to.have.property('invalidatedAt');",
+							"    pm.expect(jsonData).to.have.property('success');",
+							"});",
+							"",
+							"pm.test(\"Success flag is true\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.success).to.be.true;",
+							"});",
+							"",
+							"pm.test(\"Message indicates invalidation\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('invalidated');",
+							"});",
+							"",
+							"pm.test(\"Timestamp exists\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.invalidatedAt).to.exist;",
+							"});",
+							"",
+							"// Save invalidation timestamp",
+							"var timestamp = pm.response.json().invalidatedAt;",
+							"pm.environment.set(\"invalidation_timestamp\", timestamp);",
+							"",
+							"console.log(\"✓ All tokens invalidated successfully at: \" + timestamp);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/invalidate-all-tokens",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"invalidate-all-tokens"
+					]
+				},
+				"description": "Admin successfully invalidates all tokens. This will invalidate both user and admin tokens."
+			},
+			"response": []
+		},
+		{
+			"name": "8. Verify User Token Invalidated (Should Fail 401)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"User token no longer works\", function () {",
+							"    // Token should be invalidated",
+							"    pm.expect(pm.response.code).to.eql(401);",
+							"});",
+							"",
+							"console.log(\"✓ User token successfully invalidated\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				},
+				"description": "Verify that the user token no longer works after invalidation"
+			},
+			"response": []
+		},
+		{
+			"name": "9. Verify Admin Token Invalidated (Should Fail 401)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Admin token no longer works\", function () {",
+							"    // Token should be invalidated (even admin's own token)",
+							"    pm.expect(pm.response.code).to.eql(401);",
+							"});",
+							"",
+							"console.log(\"✓ Admin token successfully invalidated (even admin's own token)\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"users"
+					]
+				},
+				"description": "Verify that even the admin's own token is invalidated after calling invalidate-all-tokens"
+			},
+			"response": []
+		},
+		{
+			"name": "10. Cannot Use Invalidated Token to Invalidate Again",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Cannot invalidate with invalidated token\", function () {",
+							"    pm.expect(pm.response.code).to.eql(401);",
+							"});",
+							"",
+							"console.log(\"✓ Invalidated token cannot be reused\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/invalidate-all-tokens",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"invalidate-all-tokens"
+					]
+				},
+				"description": "Verify that an invalidated token cannot be used to call the invalidate endpoint again"
+			},
+			"response": []
+		},
+		{
+			"name": "11. Re-login as User (Get New Token)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"New user token received\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    ",
+							"    // Verify it's a different token",
+							"    var oldToken = pm.environment.get(\"user_token\");",
+							"    pm.expect(jsonData.token).to.not.eql(oldToken);",
+							"    ",
+							"    // Save new token",
+							"    pm.environment.set(\"user_token_new\", jsonData.token);",
+							"});",
+							"",
+							"console.log(\"✓ User re-authenticated with new token\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"userDataInit@example.com\",\n    \"password\": \"user123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				},
+				"description": "Re-login to get a new token after invalidation"
+			},
+			"response": []
+		},
+		{
+			"name": "12. Re-login as Admin (Get New Token)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"New admin token received\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token).to.exist;",
+							"    ",
+							"    // Verify it's a different token",
+							"    var oldToken = pm.environment.get(\"admin_token\");",
+							"    pm.expect(jsonData.token).to.not.eql(oldToken);",
+							"    ",
+							"    // Save new token",
+							"    pm.environment.set(\"admin_token_new\", jsonData.token);",
+							"});",
+							"",
+							"console.log(\"✓ Admin re-authenticated with new token\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"adminDataInit@example.com\",\n    \"password\": \"admin123\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/auth/login",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				},
+				"description": "Re-login as admin to get new token after invalidation"
+			},
+			"response": []
+		},
+		{
+			"name": "13. Verify New User Token Works",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"New user token works\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.exist;",
+							"});",
+							"",
+							"console.log(\"✓ New user token works correctly\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token_new}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				},
+				"description": "Verify new user token works after re-authentication"
+			},
+			"response": []
+		},
+		{
+			"name": "14. Verify New Admin Token Works",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"New admin token works\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.exist;",
+							"});",
+							"",
+							"console.log(\"✓ New admin token works correctly\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token_new}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"users"
+					]
+				},
+				"description": "Verify new admin token works after re-authentication"
+			},
+			"response": []
+		},
+		{
+			"name": "15. Old Tokens Still Invalid After New Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Old token remains invalidated\", function () {",
+							"    // Old tokens should still be invalid even after new login",
+							"    pm.expect(pm.response.code).to.eql(401);",
+							"});",
+							"",
+							"console.log(\"✓ Old tokens remain permanently invalidated\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{user_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/cart",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"cart"
+					]
+				},
+				"description": "Verify that old invalidated tokens remain invalid even after new login"
+			},
+			"response": []
+		},
+		{
+			"name": "16. Multiple Invalidations Work (Idempotent)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Second invalidation succeeds\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.success).to.be.true;",
+							"});",
+							"",
+							"console.log(\"✓ Multiple invalidations work (idempotent operation)\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token_new}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/invalidate-all-tokens",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"invalidate-all-tokens"
+					]
+				},
+				"description": "Test that the invalidate endpoint can be called multiple times (idempotent)"
+			},
+			"response": []
+		},
+		{
+			"name": "17. Summary - Verify Latest Token Now Invalid",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401 Unauthorized\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Second invalidation worked\", function () {",
+							"    pm.expect(pm.response.code).to.eql(401);",
+							"});",
+							"",
+							"console.log(\"✓ Token invalidated by second invalidation call\");",
+							"console.log(\"\\n=== Token Invalidation Endpoint Test Summary ===\");",
+							"console.log(\"✓ Authorization enforcement (ADMIN only)\");",
+							"console.log(\"✓ All tokens invalidated globally\");",
+							"console.log(\"✓ Old tokens cannot be reused\");",
+							"console.log(\"✓ New tokens work after re-authentication\");",
+							"console.log(\"✓ Multiple invalidations supported (idempotent)\");",
+							"console.log(\"✓ All tests passed successfully!\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{admin_token_new}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/admin/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"admin",
+						"users"
+					]
+				},
+				"description": "Verify that the token used to call invalidate is now also invalidated"
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8082",
+			"type": "default"
+		}
+	]
+}
