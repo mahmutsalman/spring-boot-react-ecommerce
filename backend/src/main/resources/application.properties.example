@@ -4,15 +4,13 @@ server.port=8082
 # Application Configuration
 spring.application.name=ecommerce-app
 
-# Active Profile
-spring.profiles.active=dev
-
 # Logging Configuration
 logging.level.root=INFO
 logging.level.com.ecommerce=DEBUG
 
 # H2 Database Configuration
-spring.datasource.url=jdbc:h2:file:./data/ecommerce_db
+# Path is relative to backend/ directory, so ../data points to root-level data folder
+spring.datasource.url=jdbc:h2:file:../data/ecommerce_db
 spring.datasource.driverClassName=org.h2.Driver
 spring.datasource.username=sa
 spring.datasource.password=
@@ -26,5 +24,6 @@ spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console
 
 # JWT Configuration (Development Only - CHANGE IN PRODUCTION!)
-jwt.secret=MySecretKeyForJWTTokensThisNeedsToBeVeryLongForHS256Algorithm
+# IMPORTANT: Copy this file to application.properties and fill in YOUR OWN secret key
+jwt.secret=YOUR_VERY_SECRET_KEY_HERE_MAKE_IT_LONG_AND_SECURE
 jwt.expiration=86400000

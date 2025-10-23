@@ -1,5 +1,15 @@
+# ==========================================
+# MONOREPO .gitignore
+# E-commerce Full Stack Application
+# Backend: Spring Boot | Frontend: React + Vite
+# ==========================================
+
+# ==========================================
+# BACKEND (Spring Boot / Java / Maven)
+# ==========================================
+
 # Maven
-target/
+backend/target/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -9,6 +19,43 @@ dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
+
+# Compiled class files
+*.class
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# ==========================================
+# FRONTEND (React / Vite / Node)
+# ==========================================
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+*.local
+
+# Frontend logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# EDITORS & IDEs
+# ==========================================
 
 # IntelliJ IDEA
 .idea/
@@ -24,41 +71,73 @@ bin/
 
 # VS Code
 .vscode/
+!.vscode/extensions.json
+
+# Visual Studio
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==========================================
+# OPERATING SYSTEMS
+# ==========================================
 
 # macOS
 .DS_Store
+.AppleDouble
+.LSOverride
 
-# Logs
-*.log
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Compiled class files
-*.class
+# Linux
+*~
 
-# Package Files
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+# ==========================================
+# PROJECT SPECIFIC
+# ==========================================
+
+# Database files (keep structure, ignore data)
+data/
 
 # Local documentation and resources
 READMELOCAL.md
 localResources/
 
-# Database files
-data/
-
 # Notes
-.notes
+.notes/
 
 # Learning/Example files
 ClassVsInterfaceExample.java
 DeepDiveExample.java
 
-# Sensitive Files - Never commit!
-application.properties
+# ==========================================
+# SENSITIVE FILES - NEVER COMMIT!
+# ==========================================
+
+# Environment variables
 .env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+frontend/.env
+backend/src/main/resources/application.properties
+
+# Security keys
 *.key
 *.pem
+*.p12
+*.jks
+
+# ==========================================
+# LOGS
+# ==========================================
+
+*.log
+logs/
+*.log.*
