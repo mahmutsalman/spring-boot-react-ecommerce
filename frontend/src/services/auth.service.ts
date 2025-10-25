@@ -1,5 +1,5 @@
 import api from './api';
-import { LoginRequest, LoginResponse } from '../types/auth.types';
+import type { LoginRequest, LoginResponse } from '../types/auth.types';
 
 /**
  * Authentication service for user login/logout operations

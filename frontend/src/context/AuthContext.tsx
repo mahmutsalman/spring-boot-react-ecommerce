@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import authService from '../services/auth.service';
-import { LoginRequest, User } from '../types/auth.types';
+import type { LoginRequest, User } from '../types/auth.types';
 
 // Define the shape of our context
 interface AuthContextType {
