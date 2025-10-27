@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import cartService from '../services/cart.service';
-import type { Cart, CartItem } from '../types/cart.types';
+import type { Cart } from '../types/cart.types';
 
 // Define the shape of our context
 interface CartContextType {

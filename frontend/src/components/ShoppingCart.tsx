@@ -6,7 +6,7 @@ import { useState } from 'react';
 const ShoppingCart = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { cart, loading, error, updateCartItem, removeCartItem, totalItems } = useCart();
+  const { cart, loading, error, updateCartItem, removeCartItem } = useCart();
   const [updatingItemId, setUpdatingItemId] = useState<number | null>(null);
 
   const handleLogout = () => {
