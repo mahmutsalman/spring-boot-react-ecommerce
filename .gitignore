@@ -108,6 +108,9 @@ data/
 READMELOCAL.md
 localResources/
 
+# Local scripts with sensitive data
+backend/update_product_images.sh
+
 # Notes
 .notes/
 
