@@ -4,6 +4,7 @@ import { CartProvider } from './context/CartContext';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import ProductDetails from './components/ProductDetails';
+import ShoppingCart from './components/ShoppingCart';
 
 // Protected route component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -72,6 +73,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ProductDetails />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/cart"
+              element={
+                <ProtectedRoute>
+                  <ShoppingCart />
                 </ProtectedRoute>
               }
             />
