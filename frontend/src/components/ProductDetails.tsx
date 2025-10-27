@@ -54,7 +54,7 @@ const ProductDetails = () => {
   };
 
   const handleQuantityChange = (newQuantity: number) => {
-    if (product && newQuantity >= 1 && newQuantity <= product.stock) {
+    if (product && newQuantity >= 1 && newQuantity <= product.stockQuantity) {
       setQuantity(newQuantity);
     }
   };
@@ -239,7 +239,7 @@ const ProductDetails = () => {
                 <div className="mb-6">
                   <p className="text-4xl font-bold text-blue-600 mb-2">${product.price.toFixed(2)}</p>
                   <p className="text-sm text-gray-500">
-                    Stock: <span className="font-medium">{product.stock} available</span>
+                    Stock: <span className="font-medium">{product.stockQuantity} available</span>
                   </p>
                 </div>
               </div>
@@ -264,12 +264,12 @@ const ProductDetails = () => {
                       value={quantity}
                       onChange={(e) => handleQuantityChange(Number(e.target.value))}
                       min={1}
-                      max={product.stock}
+                      max={product.stockQuantity}
                       className="w-16 text-center py-2 border-none focus:outline-none font-medium"
                     />
                     <button
                       onClick={() => handleQuantityChange(quantity + 1)}
-                      disabled={quantity >= product.stock}
+                      disabled={quantity >= product.stockQuantity}
                       className="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 transition-colors border-l-2 border-black font-bold"
                     >
                       +
@@ -279,10 +279,10 @@ const ProductDetails = () => {
 
                 <button
                   onClick={handleAddToCart}
-                  disabled={addingToCart || product.stock === 0}
+                  disabled={addingToCart || product.stockQuantity === 0}
                   className="w-full px-6 py-4 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200 font-bold text-lg border-2 border-black shadow-md"
                 >
-                  {addingToCart ? 'Adding...' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                  {addingToCart ? 'Adding...' : product.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart'}
                 </button>
               </div>
             </div>

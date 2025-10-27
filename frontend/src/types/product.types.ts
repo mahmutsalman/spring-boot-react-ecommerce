@@ -5,8 +5,10 @@ export interface Product {
   description: string;
   price: number;
   imageUrl: string;
-  stock: number;
+  stockQuantity: number;
   category: string;
+  brand?: string;
+  active?: boolean;
 }
 
 // Product list response

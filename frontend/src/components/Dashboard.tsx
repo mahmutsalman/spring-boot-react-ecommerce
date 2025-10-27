@@ -195,7 +195,7 @@ const Dashboard = () => {
                         ${product.price.toFixed(2)}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
-                        Stock: {product.stock}
+                        Stock: {product.stockQuantity}
                       </p>
                     </div>
                     <span className="px-3 py-1 bg-gray-100 border border-gray-300 rounded-full text-xs font-medium text-gray-700">
