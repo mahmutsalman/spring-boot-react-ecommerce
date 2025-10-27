@@ -115,7 +115,8 @@ const Dashboard = () => {
             {products.map((product) => (
               <div
                 key={product.id}
-                className="bg-white rounded-lg border-2 border-black shadow-lg hover:shadow-xl transition-shadow duration-200 overflow-hidden"
+                onClick={() => navigate(`/products/${product.id}`)}
+                className="bg-white rounded-lg border-2 border-black shadow-lg hover:shadow-xl transition-all duration-200 overflow-hidden cursor-pointer transform hover:scale-105"
               >
                 {/* Product Image */}
                 <div className="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
