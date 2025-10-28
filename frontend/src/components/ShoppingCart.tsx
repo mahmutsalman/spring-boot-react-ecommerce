@@ -263,7 +263,7 @@ const ShoppingCart = () => {
 
                 <button
                   className="w-full px-6 py-4 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-200 font-bold text-lg border-2 border-black shadow-md"
-                  onClick={() => alert('Checkout functionality coming soon!')}
+                  onClick={() => navigate('/checkout')}
                 >
                   Proceed to Checkout
                 </button>
