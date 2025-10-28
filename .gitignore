@@ -111,6 +111,9 @@ localResources/
 # Local scripts with sensitive data
 backend/update_product_images.sh
 
+# API Testing
+postman/
+
 # Notes
 .notes/
 
