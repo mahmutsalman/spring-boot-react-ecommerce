@@ -5,6 +5,9 @@ import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import ProductDetails from './components/ProductDetails';
 import ShoppingCart from './components/ShoppingCart';
+import Checkout from './components/Checkout';
+import OrderHistory from './components/OrderHistory';
+import OrderDetails from './components/OrderDetails';
 
 // Protected route component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -82,6 +85,33 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ShoppingCart />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/checkout"
+              element={
+                <ProtectedRoute>
+                  <Checkout />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/orders"
+              element={
+                <ProtectedRoute>
+                  <OrderHistory />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/orders/:id"
+              element={
+                <ProtectedRoute>
+                  <OrderDetails />
                 </ProtectedRoute>
               }
             />

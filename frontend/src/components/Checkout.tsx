@@ -36,6 +36,17 @@ const Checkout = () => {
     setApiError(null);
   };
 
+  const fillExampleCardDetails = () => {
+    setFormData({
+      cardNumber: '4532015112830366',
+      cardHolderName: 'John Doe',
+      expiryDate: '12/25',
+      cvv: '123'
+    });
+    setErrors({});
+    setApiError(null);
+  };
+
   const validateForm = (): boolean => {
     const newErrors: Partial<Record<keyof CheckoutRequest, string>> = {};
 
@@ -190,7 +201,16 @@ const Checkout = () => {
           {/* Payment Form */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg border-2 border-black shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">Payment Information</h2>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">Payment Information</h2>
+                <button
+                  type="button"
+                  onClick={fillExampleCardDetails}
+                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors duration-200 font-medium border-2 border-black shadow-md text-sm"
+                >
+                  Fill Example
+                </button>
+              </div>
 
               <form onSubmit={handleSubmit}>
                 {/* Card Number */}

@@ -15,7 +15,7 @@ export enum OrderStatus {
 export interface CheckoutRequest {
   cardNumber: string;
   cardHolderName: string;
-  expiryDate: string;  // Format: MM/YY
+  expiryDate: string;
   cvv: string;
 }
 
@@ -36,8 +36,8 @@ export interface OrderResponse {
   orderNumber: string;
   status: OrderStatus;
   totalAmount: number;
-  orderedAt: string;  // ISO date string
-  updatedAt: string;  // ISO date string
+  orderedAt: string;
+  updatedAt: string;
   items: OrderItemDTO[];
 }
 
