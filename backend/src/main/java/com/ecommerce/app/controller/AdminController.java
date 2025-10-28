@@ -2,12 +2,15 @@ package com.ecommerce.app.controller;
 
 import com.ecommerce.app.dto.DeleteResponse;
 import com.ecommerce.app.dto.InvalidateTokensResponse;
+import com.ecommerce.app.dto.OrderResponse;
 import com.ecommerce.app.dto.ProductRequest;
 import com.ecommerce.app.dto.ProductResponse;
+import com.ecommerce.app.dto.UpdateOrderStatusRequest;
 import com.ecommerce.app.dto.UserResponse;
 import com.ecommerce.app.entity.User;
 import com.ecommerce.app.repository.UserRepository;
 import com.ecommerce.app.security.JwtUtil;
+import com.ecommerce.app.service.OrderService;
 import com.ecommerce.app.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,9 @@ public class AdminController {
 
     @Autowired
     private ProductService productService;
+
+    @Autowired
+    private OrderService orderService;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -201,6 +207,58 @@ public class AdminController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    // ==================== ORDER MANAGEMENT ENDPOINTS ====================
+
+    /**
+     * Get all orders - ADMIN only
+     * Returns all orders in the system ordered by most recent first
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @return List of all orders
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/orders")
+    public ResponseEntity<List<OrderResponse>> getAllOrders() {
+        List<OrderResponse> orders = orderService.getAllOrders();
+        return ResponseEntity.ok(orders);
+    }
+
+    /**
+     * Get order by ID - ADMIN only
+     * Returns any order without ownership check
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param id Order ID
+     * @return Order details
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/orders/{id}")
+    public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long id) {
+        OrderResponse order = orderService.getOrderByIdAdmin(id);
+        return ResponseEntity.ok(order);
+    }
+
+    /**
+     * Update order status - ADMIN only
+     * Updates shipping status (PENDING → PROCESSING → SHIPPED → DELIVERED)
+     * Only accessible by users with ADMIN role
+     * USER role will receive 403 Forbidden
+     *
+     * @param id Order ID
+     * @param request UpdateOrderStatusRequest with new status
+     * @return Updated order details
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/orders/{id}/status")
+    public ResponseEntity<OrderResponse> updateOrderStatus(
+            @PathVariable Long id,
+            @RequestBody UpdateOrderStatusRequest request) {
+        OrderResponse order = orderService.updateOrderStatus(id, request.getStatus());
+        return ResponseEntity.ok(order);
     }
 
     // ==================== SECURITY MANAGEMENT ENDPOINTS ====================
