@@ -83,17 +83,18 @@ public class AuthService {
             throw new InvalidInputException("Password is required");
         }
 
-        
+
         // Find user by email
         User user = userRepository.findByEmail(request.getEmail())
             .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
+        // Check if account is locked FIRST (before checking password)
+        if (user.getAccountLocked()) {
+            throw new RuntimeException("Account is locked due to too many failed login attempts. Contact an administrator.");
+        }
+
         // Check if password matches
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-             // Check if account is locked
-            if (user.getAccountLocked()) {
-                throw new RuntimeException("Account is locked due to too many failed login attempts");
-            }
             user.setFailedLoginAttempts(user.getFailedLoginAttempts()+1);
             userRepository.save(user);
             // Lock account after 5 failed attempts
@@ -104,9 +105,8 @@ public class AuthService {
             }
             throw new InvalidCredentialsException("Invalid email or password. Failed attempts :  " + user.getFailedLoginAttempts());
         }
-        
-        //if match
-        user.setAccountLocked(false);
+
+        // If password matches and account is not locked, reset failed attempts
         user.setFailedLoginAttempts(0);
         userRepository.save(user);
 
