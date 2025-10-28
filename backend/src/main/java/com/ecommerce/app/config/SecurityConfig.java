@@ -82,6 +82,12 @@ public class SecurityConfig {
                 // User endpoints - ALL /api/user/** require USER or ADMIN role (Defense in Depth)
                 .requestMatchers("/api/user/**").hasAnyRole("USER", "ADMIN")
 
+                // Cart endpoints - require USER or ADMIN role
+                .requestMatchers("/api/cart/**").hasAnyRole("USER", "ADMIN")
+
+                // Order endpoints - require USER or ADMIN role
+                .requestMatchers("/api/orders/**").hasAnyRole("USER", "ADMIN")
+
                 // All other requests require authentication
                 .anyRequest().authenticated()
             );
