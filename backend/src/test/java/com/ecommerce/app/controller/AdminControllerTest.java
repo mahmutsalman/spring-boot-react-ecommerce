@@ -507,16 +507,18 @@ class AdminControllerTest {
 
         @Test
         @WithMockUser(username = "admin@example.com", roles = {"ADMIN"})
-        @DisplayName("Should return 500 when order not found")
-        void shouldReturn500WhenOrderNotFound() throws Exception {
+        @DisplayName("Should return 404 when order not found")
+        void shouldReturn404WhenOrderNotFound() throws Exception {
             // Given
             when(orderService.getOrderByIdAdmin(999L))
                 .thenThrow(new OrderNotFoundException("Order not found with id: 999"));
 
-            // When/Then - No explicit handler for OrderNotFoundException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 404 NOT FOUND for OrderNotFoundException
             mockMvc.perform(get("/api/admin/orders/999")
                     .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Order not found with id: 999"));
         }
 
         @Test
@@ -599,18 +601,20 @@ class AdminControllerTest {
 
         @Test
         @WithMockUser(username = "admin@example.com", roles = {"ADMIN"})
-        @DisplayName("Should return 500 when order not found")
-        void shouldReturn500WhenOrderNotFound() throws Exception {
+        @DisplayName("Should return 404 when order not found")
+        void shouldReturn404WhenOrderNotFound() throws Exception {
             // Given
             when(orderService.updateOrderStatus(eq(999L), eq(OrderStatus.PROCESSING)))
                 .thenThrow(new OrderNotFoundException("Order not found with id: 999"));
 
-            // When/Then - No explicit handler for OrderNotFoundException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 404 NOT FOUND for OrderNotFoundException
             mockMvc.perform(put("/api/admin/orders/999/status")
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(statusRequest)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Order not found with id: 999"));
         }
 
         @Test

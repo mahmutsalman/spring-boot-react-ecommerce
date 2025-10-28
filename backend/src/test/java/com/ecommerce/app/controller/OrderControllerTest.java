@@ -193,35 +193,39 @@ class OrderControllerTest {
 
         @Test
         @WithMockUser(username = "test@example.com", roles = {"USER"})
-        @DisplayName("Should return 500 when stock is insufficient")
-        void shouldReturn500WhenStockIsInsufficient() throws Exception {
+        @DisplayName("Should return 409 when stock is insufficient")
+        void shouldReturn409WhenStockIsInsufficient() throws Exception {
             // Given
             when(orderService.checkout(eq("test@example.com"), any(CheckoutRequest.class)))
                 .thenThrow(new InsufficientStockException(
                     "Insufficient stock for product 'Laptop'. Available: 1, Requested: 2"));
 
-            // When/Then - No explicit handler for InsufficientStockException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 409 CONFLICT for InsufficientStockException
             mockMvc.perform(post("/api/orders/checkout")
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(validCheckoutRequest)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Insufficient stock for product 'Laptop'. Available: 1, Requested: 2"));
         }
 
         @Test
         @WithMockUser(username = "test@example.com", roles = {"USER"})
-        @DisplayName("Should return 500 when card validation fails")
-        void shouldReturn500WhenCardValidationFails() throws Exception {
+        @DisplayName("Should return 400 when card validation fails")
+        void shouldReturn400WhenCardValidationFails() throws Exception {
             // Given
             when(orderService.checkout(eq("test@example.com"), any(CheckoutRequest.class)))
                 .thenThrow(new PaymentValidationException("Invalid card number"));
 
-            // When/Then - No explicit handler for PaymentValidationException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 400 BAD REQUEST for PaymentValidationException
             mockMvc.perform(post("/api/orders/checkout")
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(validCheckoutRequest)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid card number"));
         }
 
         @Test
@@ -440,30 +444,34 @@ class OrderControllerTest {
 
         @Test
         @WithMockUser(username = "test@example.com", roles = {"USER"})
-        @DisplayName("Should return 500 when order not found")
-        void shouldReturn500WhenOrderNotFound() throws Exception {
+        @DisplayName("Should return 404 when order not found")
+        void shouldReturn404WhenOrderNotFound() throws Exception {
             // Given
             when(orderService.getOrderById("test@example.com", 999L))
                 .thenThrow(new OrderNotFoundException("Order not found with id: 999"));
 
-            // When/Then - No explicit handler for OrderNotFoundException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 404 NOT FOUND for OrderNotFoundException
             mockMvc.perform(get("/api/orders/999")
                     .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Order not found with id: 999"));
         }
 
         @Test
         @WithMockUser(username = "test@example.com", roles = {"USER"})
-        @DisplayName("Should return 500 when order doesn't belong to user")
-        void shouldReturn500WhenOrderDoesntBelongToUser() throws Exception {
+        @DisplayName("Should return 404 when order doesn't belong to user")
+        void shouldReturn404WhenOrderDoesntBelongToUser() throws Exception {
             // Given
             when(orderService.getOrderById("test@example.com", 1L))
                 .thenThrow(new OrderNotFoundException("Order does not belong to you"));
 
-            // When/Then - No explicit handler for OrderNotFoundException, falls through to RuntimeException handler (500)
+            // When/Then - GlobalExceptionHandler returns 404 NOT FOUND for OrderNotFoundException
             mockMvc.perform(get("/api/orders/1")
                     .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Order does not belong to you"));
         }
 
         @Test

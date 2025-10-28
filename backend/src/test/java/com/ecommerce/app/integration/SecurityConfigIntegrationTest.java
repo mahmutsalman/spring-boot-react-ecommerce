@@ -262,11 +262,11 @@ class SecurityConfigIntegrationTest {
         @Test
         @DisplayName("Should allow USER to get specific order")
         void shouldAllowUserToGetSpecificOrder() throws Exception {
-            // GET order by ID - will fail with 500 (order not found) but security allows it
+            // GET order by ID - will fail with 404 (order not found) but security allows it
             mockMvc.perform(get("/api/orders/1")
                     .header("Authorization", "Bearer " + userToken)
                     .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError()); // 500 because order not found, not 401/403
+                .andExpect(status().isNotFound()); // 404 because order not found (GlobalExceptionHandler), not 401/403
         }
     }
 
@@ -306,11 +306,11 @@ class SecurityConfigIntegrationTest {
         @Test
         @DisplayName("Should allow ADMIN to get specific order")
         void shouldAllowAdminToGetSpecificOrder() throws Exception {
-            // GET order by ID (admin) - will fail with 500 (order not found) but security allows it
+            // GET order by ID (admin) - will fail with 404 (order not found) but security allows it
             mockMvc.perform(get("/api/admin/orders/1")
                     .header("Authorization", "Bearer " + adminToken)
                     .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isInternalServerError()); // 500 because order not found, not 401/403
+                .andExpect(status().isNotFound()); // 404 because order not found (GlobalExceptionHandler), not 401/403
         }
 
         @Test
@@ -326,14 +326,14 @@ class SecurityConfigIntegrationTest {
         @Test
         @DisplayName("Should allow ADMIN to update order status")
         void shouldAllowAdminToUpdateOrderStatus() throws Exception {
-            // PUT update order status - will fail with 500 (order not found) but security allows it
+            // PUT update order status - will fail with 404 (order not found) but security allows it
             String statusRequest = "{\"status\": \"PROCESSING\"}";
             mockMvc.perform(put("/api/admin/orders/1/status")
                     .with(csrf())
                     .header("Authorization", "Bearer " + adminToken)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(statusRequest))
-                .andExpect(status().isInternalServerError()); // 500 because order not found, not 401/403
+                .andExpect(status().isNotFound()); // 404 because order not found (GlobalExceptionHandler), not 401/403
         }
 
         @Test
