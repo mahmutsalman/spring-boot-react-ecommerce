@@ -26,8 +26,10 @@ spring.jpa.hibernate.ddl-auto=update
 spring.h2.console.enabled=true
 spring.h2.console.path=/h2-console
 
-# JWT Configuration (Development Only - CHANGE IN PRODUCTION!)
-jwt.secret=MySecretKeyForJWTTokensThisNeedsToBeVeryLongForHS256Algorithm
+# JWT Configuration
+# IMPORTANT: Generate a secure random secret for production!
+# You can use: openssl rand -base64 64
+jwt.secret=CHANGE_THIS_TO_A_SECURE_RANDOM_SECRET_AT_LEAST_256_BITS
 jwt.expiration=86400000
 
 # Email Configuration (Gmail SMTP)

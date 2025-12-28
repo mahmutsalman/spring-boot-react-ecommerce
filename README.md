@@ -1,300 +1,189 @@
-# E-commerce Full Stack Application
+# E-commerce Application - Backend
 
-A modern full-stack e-commerce platform built with **Spring Boot** backend and **React + Vite** frontend.
+A full-stack e-commerce application built with Spring Boot (backend) and React (frontend).
 
-## 🏗️ Project Structure
+## 🚀 Features
 
-```
-EcommerceWebsite3/
-├── backend/                    # Spring Boot REST API
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/ecommerce/app/
-│   │   │   │   ├── config/          # Security, CORS, Data initialization
-│   │   │   │   ├── controller/      # REST API endpoints
-│   │   │   │   ├── dto/             # Data Transfer Objects
-│   │   │   │   ├── entity/          # JPA entities
-│   │   │   │   ├── exception/       # Exception handling
-│   │   │   │   ├── repository/      # Data access layer
-│   │   │   │   ├── security/        # JWT authentication
-│   │   │   │   └── service/         # Business logic
-│   │   │   └── resources/
-│   │   │       └── application.properties
-│   │   └── test/
-│   ├── pom.xml
-│   └── README.md
-├── frontend/                   # React + TypeScript + Vite
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── tsconfig.json
-├── data/                       # H2 database files (gitignored)
-├── postman/                    # API test collections
-├── docker-compose.yml          # Local development orchestration
-└── README.md                   # This file
-```
+- **User Management**: Registration, authentication, and profile management
+- **Product Catalog**: Browse products with categories and search functionality
+- **Shopping Cart**: Add, update, and remove items from cart
+- **Order Management**: Checkout process and order tracking
+- **Admin Panel**: Product and order management for administrators
+- **Security**: JWT-based authentication and authorization
 
-## 🚀 Tech Stack
+## 🛠️ Technology Stack
 
 ### Backend
-- **Java 17**
-- **Spring Boot 3.2.0**
-  - Spring Web
-  - Spring Data JPA
-  - Spring Security
-- **H2 Database** (file-based)
-- **JWT Authentication** (jsonwebtoken 0.11.5)
-- **Maven** (build tool)
+- **Framework**: Spring Boot 3.4.1
+- **Database**: H2 (development), easily configurable for PostgreSQL/MySQL
+- **Security**: Spring Security with JWT
+- **ORM**: Spring Data JPA
+- **Build Tool**: Maven
+- **Testing**: JUnit 5, Mockito, Spring Boot Test
 
-### Frontend
-- **React 18**
-- **TypeScript**
-- **Vite** (build tool & dev server)
-- **Modern React patterns** (hooks, functional components)
+### Frontend (Planned)
+- React + Vite
+- React Router
+- Axios for API calls
 
-## ⚙️ Prerequisites
+## 📋 Prerequisites
 
-- **Java 17+** ([Download](https://adoptium.net/))
-- **Node.js 18+** and **npm** ([Download](https://nodejs.org/))
-- **Maven 3.8+** (or use included wrapper)
-- **Git**
+- Java 17 or higher
+- Maven 3.6+
+- Node.js 16+ (for frontend)
 
-## 🛠️ Getting Started
+## ⚙️ Setup Instructions
 
-### Option 1: Manual Setup (Development)
+### 1. Clone the Repository
 
-#### 1. Clone the repository
 ```bash
 git clone <repository-url>
-cd EcommerceWebsite3
+cd EcommerceWebsite3-backend
 ```
 
-#### 2. Backend Setup
+### 2. Configure Application Properties
+
+The application requires configuration files that are not tracked in git for security reasons.
+
+#### Backend Configuration
+
+Create `backend/src/main/resources/application.properties` from the template:
+
 ```bash
-# Navigate to backend
+cp backend/src/main/resources/application.properties.template backend/src/main/resources/application.properties
+```
+
+Then edit the file and update:
+- `jwt.secret`: Generate a secure random secret (use `openssl rand -base64 64`)
+- Email credentials (optional): Set `EMAIL_USERNAME` and `EMAIL_PASSWORD` environment variables
+
+#### Test Configuration
+
+Create `backend/src/test/resources/application-test.properties` from the template:
+
+```bash
+cp backend/src/test/resources/application-test.properties.template backend/src/test/resources/application-test.properties
+```
+
+### 3. Build and Run
+
+#### Using Maven
+
+```bash
 cd backend
-
-# Copy example properties
-cp src/main/resources/application.properties.example src/main/resources/application.properties
-
-# Edit application.properties and set your JWT secret
-# jwt.secret=YOUR_VERY_SECRET_KEY_HERE_MAKE_IT_LONG_AND_SECURE
-
-# Run the backend (port 8082)
-./mvnw spring-boot:run
-
-# Or on Windows
-mvnw.cmd spring-boot:run
+mvn clean install
+mvn spring-boot:run
 ```
 
-Backend will start at: `http://localhost:8082`
-
-#### 3. Frontend Setup (in a new terminal)
-```bash
-# Navigate to frontend
-cd frontend
-
-# Install dependencies
-npm install
-
-# Copy environment variables
-cp .env.example .env
-
-# Start the dev server (port 5173)
-npm run dev
-```
-
-Frontend will start at: `http://localhost:5173`
-
-### Option 2: Docker Compose (Recommended)
+#### Using Docker Compose (when available)
 
 ```bash
-# Start both backend and frontend
 docker-compose up
-
-# Or run in detached mode
-docker-compose up -d
-
-# Stop all services
-docker-compose down
 ```
 
-## 📡 API Documentation
+The backend will be available at `http://localhost:8082`
 
-The backend API runs on `http://localhost:8082` with the following endpoints:
+### 4. Access H2 Console (Development)
+
+- URL: `http://localhost:8082/h2-console`
+- JDBC URL: `jdbc:h2:file:../data/ecommerce_db`
+- Username: `sa`
+- Password: (leave empty)
+
+## 🧪 Running Tests
+
+```bash
+cd backend
+mvn test
+```
+
+## 📁 Project Structure
+
+```
+EcommerceWebsite3-backend/
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/ecommerce/
+│   │   │   │   ├── controller/     # REST API endpoints
+│   │   │   │   ├── dto/            # Data Transfer Objects
+│   │   │   │   ├── exception/      # Custom exceptions and handlers
+│   │   │   │   ├── model/          # JPA entities
+│   │   │   │   ├── repository/     # Data access layer
+│   │   │   │   ├── security/       # Security configuration
+│   │   │   │   └── service/        # Business logic
+│   │   │   └── resources/
+│   │   │       └── application.properties.template
+│   │   └── test/
+│   │       └── java/com/ecommerce/
+│   │           └── [tests]/        # Unit and integration tests
+│   └── pom.xml
+├── data/                           # H2 database files (gitignored)
+├── docker-compose.yml
+└── README.md
+```
+
+## 🔐 Security Notes
+
+- **JWT Secret**: The `application.properties` file is gitignored and must be created from the template
+- **Default Credentials**: Change all default passwords in production
+- **H2 Console**: Disable in production (`spring.h2.console.enabled=false`)
+- **Email Credentials**: Use environment variables or secure secret management
+
+## 📝 API Endpoints
 
 ### Authentication
 - `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login and get JWT token
-- `POST /api/auth/register-admin` - Register admin (requires ADMIN role)
-- `POST /api/auth/unlock` - Unlock user account (requires ADMIN role)
-- `POST /api/auth/invalidate-all-tokens` - Invalidate all JWT tokens (requires ADMIN role)
+- `POST /api/auth/login` - User login
+- `GET /api/auth/me` - Get current user
 
 ### Products
-- `GET /api/products` - Get all products
+- `GET /api/products` - List all products
 - `GET /api/products/{id}` - Get product by ID
-- `POST /api/products` - Create product (requires ADMIN role)
-- `PUT /api/products/{id}` - Update product (requires ADMIN role)
-- `DELETE /api/products/{id}` - Delete product (requires ADMIN role)
+- `GET /api/products/category/{category}` - Get products by category
 
 ### Cart
-- `GET /api/user/cart` - Get user's cart (requires authentication)
-- `POST /api/user/cart/add` - Add item to cart (requires authentication)
-- `PUT /api/user/cart/items/{cartItemId}` - Update cart item quantity (requires authentication)
-- `DELETE /api/user/cart/items/{cartItemId}` - Remove item from cart (requires authentication)
+- `GET /api/cart` - Get user's cart
+- `POST /api/cart/items` - Add item to cart
+- `PUT /api/cart/items/{id}` - Update cart item quantity
+- `DELETE /api/cart/items/{id}` - Remove item from cart
+
+### Orders
+- `POST /api/orders/checkout` - Create order from cart
+- `GET /api/orders` - Get user's orders
+- `GET /api/orders/{id}` - Get order by ID
 
 ### Admin
-- `GET /api/admin/users` - Get all users (requires ADMIN role)
+- `GET /api/admin/orders` - Get all orders (Admin only)
+- `PUT /api/admin/orders/{id}/status` - Update order status (Admin only)
 
-### Testing
-- `GET /api/test/public` - Public test endpoint
-- `GET /api/test/user` - User test endpoint (requires authentication)
-- `GET /api/test/admin` - Admin test endpoint (requires ADMIN role)
+## 🧑‍💻 Development
 
-**Postman Collection**: Import from `postman/` directory for pre-configured API tests.
+### Test Coverage
 
-## 🔑 Authentication
+The project includes comprehensive test coverage:
+- Unit tests for services
+- Integration tests for controllers
+- Security configuration tests
+- Exception handling tests
 
-This application uses **JWT (JSON Web Tokens)** for authentication:
-
-1. Register or login to receive a JWT token
-2. Include the token in subsequent requests:
-   ```
-   Authorization: Bearer <your-jwt-token>
-   ```
-3. Tokens expire after 24 hours (configurable in `application.properties`)
-
-### Default Test Users
-
-After starting the backend, test users are automatically created:
-
-| Username | Password | Role  |
-|----------|----------|-------|
-| admin    | admin123 | ADMIN |
-| user     | user123  | USER  |
-
-## 🗄️ Database
-
-- **Type**: H2 (embedded, file-based)
-- **Location**: `./data/ecommerce_db.mv.db`
-- **Console**: `http://localhost:8082/h2-console`
-  - JDBC URL: `jdbc:h2:file:../data/ecommerce_db`
-  - Username: `sa`
-  - Password: (empty)
-
-## 🔧 Development
-
-### Backend Development
-```bash
-cd backend
-
-# Run with hot reload
-./mvnw spring-boot:run
-
-# Run tests
-./mvnw test
-
-# Build JAR
-./mvnw clean package
-
-# Run the built JAR
-java -jar target/ecommerce-app-1.0.0.jar
-```
-
-### Frontend Development
-```bash
-cd frontend
-
-# Run dev server with hot reload
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Lint code
-npm run lint
-```
-
-## 🌐 CORS Configuration
-
-CORS is configured to allow requests from:
-- `http://localhost:5173` (Vite dev server)
-- `http://localhost:3000` (Alternative dev port)
-
-To modify allowed origins, edit: `backend/src/main/java/com/ecommerce/app/config/CorsConfig.java`
-
-## 📦 Building for Production
-
-### Backend
-```bash
-cd backend
-./mvnw clean package
-# JAR file: target/ecommerce-app-1.0.0.jar
-```
-
-### Frontend
-```bash
-cd frontend
-npm run build
-# Output: frontend/dist/
-```
-
-## 🐳 Docker Deployment
-
-See `docker-compose.yml` for service orchestration. Customize as needed for your deployment environment.
-
-## 📝 Environment Variables
-
-### Backend (`backend/src/main/resources/application.properties`)
-- `server.port` - Server port (default: 8082)
-- `jwt.secret` - JWT signing key (CHANGE IN PRODUCTION!)
-- `jwt.expiration` - Token expiration time in ms (default: 86400000 = 24h)
-
-### Frontend (`frontend/.env`)
-- `VITE_API_URL` - Backend API URL (default: http://localhost:8082)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+Current test count: **100+ tests**
 
 ## 📄 License
 
 This project is for educational purposes.
 
-## 🆘 Troubleshooting
+## 🤝 Contributing
 
-### Backend won't start
-- Ensure Java 17+ is installed: `java -version`
-- Check if port 8082 is available
-- Verify database path in `application.properties`
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-### Frontend won't start
-- Ensure Node.js 18+ is installed: `node -version`
-- Delete `node_modules/` and run `npm install` again
-- Check if port 5173 is available
+## ⚠️ Important Notes
 
-### CORS errors
-- Verify backend CORS configuration includes your frontend URL
-- Check that frontend is using correct API URL in `.env`
-
-### Database issues
-- Delete `data/` folder to reset database
-- Check H2 console at `http://localhost:8082/h2-console`
-
-## 📚 Additional Documentation
-
-- **Backend Details**: See `backend/README.md`
-- **API Tests**: Postman collection in `postman/` directory
-- **Frontend Setup**: See `frontend/README.md`
-
----
-
-**Built with ❤️ using Spring Boot and React**
+- The `application.properties` file contains sensitive information and is NOT tracked in git
+- Always create this file from the `.template` file after cloning
+- Never commit files containing secrets, API keys, or passwords
+- Use environment variables for production deployments
